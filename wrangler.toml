@@ -1,0 +1,7 @@
+name = "ai-conan"
+pages_build_output_dir = "public"
+compatibility_date = "2026-11-01"
+
+# Cloudflare Workers AI（無料枠：1日10,000ニューロン）
+[ai]
+binding = "AI"

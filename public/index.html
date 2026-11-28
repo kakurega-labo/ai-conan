@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIコナンくん</title>
+<!-- 公開URLが違う場合は SITE を書き換えてください（og:url / og:image は絶対URLが必要） -->
+<meta name="description" content="別班のスーパーコンピュータ「AIハヤト」が開発した推理AI。事件の推理、あなたの推理の採点、おしゃべりができる非公式ファンメイドのチャットアプリ。">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#212121" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="application-name" content="AIコナンくん">
+<meta name="apple-mobile-web-app-title" content="AIコナンくん">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AIコナンくん">
+<meta property="og:title" content="AIコナンくん">
+<meta property="og:description" content="別班のスーパーコンピュータ「AIハヤト」が開発した推理AI。事件の推理、あなたの推理の採点、おしゃべりができる非公式ファンメイドのチャットアプリ。">
+<meta property="og:url" content="https://ai-conan.pages.dev/">
+<meta property="og:image" content="https://ai-conan.pages.dev/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AIコナンくんのロゴ">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AIコナンくん">
+<meta name="twitter:description" content="別班のスーパーコンピュータ「AIハヤト」が開発した推理AI。事件の推理、あなたの推理の採点、おしゃべりができる非公式ファンメイドのチャットアプリ。">
+<meta name="twitter:image" content="https://ai-conan.pages.dev/ogp.png">
+<link rel="canonical" href="https://ai-conan.pages.dev/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Murecho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* VOICE: いまどきのAIチャット製品。静かで整っていて、要所だけ探偵らしさ。
+   IDEA: 別班のスーパーコンピュータ「AIハヤト」が配信する推理AIのチャットアプリ。
+   PICTURE: 会話そのもの。返答は折りたたみ式の「心の声」（思考過程）→ 本文 → 推理カード。
+   COLOUR/TYPE: ニュートラルな地＋ワインレッドのアクセント、採点スタンプだけ規制線イエロー。Zen Kaku Gothic New、ロゴのみDela Gothic One。
+   LAYOUT: 履歴サイドバー＋中央760pxの会話列。空の時は挨拶と入力欄を画面中央に。 */
+:root{color-scheme:light dark;--brand:"Murecho","Zen Kaku Gothic New",sans-serif;--tape:#ffd400;--shadow:0 1px 2px #0000000a,0 4px 16px #0000000d;
+--bg:light-dark(#ffffff,#212121);--side:light-dark(#f9f9f9,#181818);--ink:light-dark(#0d0d0d,#ececec);
+--mute:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#e5e5e5,#363636);--soft:light-dark(#f0f0f0,#2f2f2f);
+--acc:light-dark(#0d0d0d,#ececec);--accBg:light-dark(#0d0d0d,#ececec);--accInk:light-dark(#ffffff,#0d0d0d);--userB:light-dark(#f1f1f1,#303030)}
+:root[data-pal=blue]{--bg:light-dark(#ffffff,#0f1420);--side:light-dark(#f5f7fb,#0b0f18);--ink:light-dark(#0f172a,#e6eaf2);
+--mute:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#222c3d);--soft:light-dark(#eef2f8,#182032);
+--acc:light-dark(#1d4ed8,#8aaeff);--accBg:light-dark(#1d4ed8,#3d6cf0);--accInk:#fff;--userB:light-dark(#eef2f8,#1b2436)}
+:root[data-pal=wine]{--bg:light-dark(#ffffff,#1c1a1b);--side:light-dark(#f8f6f5,#151314);--ink:light-dark(#1c1917,#ede8e4);
+--mute:light-dark(#77706b,#a39b96);--line:light-dark(#ebe5e2,#352f32);--soft:light-dark(#f3eeec,#2a2527);
+--acc:light-dark(#9b2335,#e5788a);--accBg:light-dark(#9b2335,#c2405a);--accInk:#fff;--userB:light-dark(#f3eeec,#2a2527)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Zen Kaku Gothic New",system-ui,sans-serif;overflow:hidden}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* スクロールバー：ホバー中だけフェードイン。幅は常に確保してガタつかない */
+:root{--sb:light-dark(#b9b9b9,#f1f1f1)}
+.thread,.hist,dialog .db,.comp textarea{scrollbar-gutter:stable;border-color:transparent;transition:border-color .35s ease}
+.thread:hover,.hist:hover,dialog .db:hover,.comp textarea:hover{border-color:var(--sb)}
+.thread::-webkit-scrollbar,.hist::-webkit-scrollbar,dialog .db::-webkit-scrollbar,.comp textarea::-webkit-scrollbar{width:8px;height:8px;background:transparent}
+.thread::-webkit-scrollbar-track,.hist::-webkit-scrollbar-track,dialog .db::-webkit-scrollbar-track,.comp textarea::-webkit-scrollbar-track,
+.thread::-webkit-scrollbar-corner,.hist::-webkit-scrollbar-corner,dialog .db::-webkit-scrollbar-corner,.comp textarea::-webkit-scrollbar-corner{background:transparent}
+.thread::-webkit-scrollbar-button,.hist::-webkit-scrollbar-button,dialog .db::-webkit-scrollbar-button,.comp textarea::-webkit-scrollbar-button{display:none;width:0;height:0}
+.thread::-webkit-scrollbar-thumb,.hist::-webkit-scrollbar-thumb,dialog .db::-webkit-scrollbar-thumb,.comp textarea::-webkit-scrollbar-thumb{border-right:6px solid;border-color:inherit;border-radius:8px;min-height:40px}
+@supports (-moz-appearance:none){
+ .thread,.hist,dialog .db,.comp textarea{scrollbar-width:thin;scrollbar-color:transparent transparent;transition:scrollbar-color .35s ease}
+ .thread:hover,.hist:hover,dialog .db:hover,.comp textarea:hover{scrollbar-color:var(--sb) transparent}
+}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{display:grid;grid-template-columns:268px minmax(0,1fr);height:100dvh;transition:grid-template-columns .2s}
+.app.collapsed{grid-template-columns:0 minmax(0,1fr)}
+/* sidebar */
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.sb-top{display:flex;align-items:center;gap:8px;padding:12px 12px 6px}
+.logo{display:flex;align-items:center;gap:8px;font:700 17px/1 var(--brand);letter-spacing:.02em;flex:1;white-space:nowrap}
+.mark{width:28px;height:28px;display:grid;place-items:center;flex:none;color:var(--ink)}
+.ib{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--mute)}
+.ib:hover{background:var(--soft);color:var(--ink)}
+.nav{padding:4px 8px}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;font-size:14.5px;min-height:40px;text-align:left}
+.nav button:hover{background:var(--soft)}
+.search{margin:4px 12px 8px;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;color:var(--mute)}
+.search input{border:0;background:none;outline:0;padding:7px 0;font-size:14px;width:100%;color:var(--ink)}
+.hist{flex:1;overflow:auto;padding:0 8px 8px}
+.hist h3{font-size:12px;color:var(--mute);font-weight:500;margin:12px 10px 4px}
+.hi{display:flex;align-items:center;border-radius:8px}
+.hi:hover,.hi.on{background:var(--soft)}
+.hi button.t{flex:1;text-align:left;padding:7px 10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
+.hi .del{opacity:0;width:30px;height:30px}
+.hi:hover .del,.hi.on .del{opacity:.7}
+.empty-h{font-size:13px;color:var(--mute);padding:8px 10px}
+.sb-foot{border-top:1px solid var(--line);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.me-av{width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:700}
+.status{font-size:12.5px;color:var(--mute);line-height:1.35;flex:1}
+.status b{display:block;color:var(--ink);font-size:13.5px;font-weight:500}
+.dotS{display:inline-block;width:7px;height:7px;border-radius:50%;background:#bbb;margin-right:5px;vertical-align:1px}
+.dotS.ok{background:#2fa36b}.dotS.ng{background:#d44}
+/* main */
+.main{display:flex;flex-direction:column;height:100dvh;overflow:hidden;position:relative;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 12px;min-height:52px}
+.bar .ttl{font-size:14.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;padding-left:4px}
+.open-side{display:none}
+.app.collapsed .open-side{display:grid}
+.stage{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.hero{display:none;text-align:center;padding:0 16px 22px}
+.hero .mk{width:56px;height:56px;margin:0 auto 12px;display:grid;place-items:center;color:var(--ink)}
+.hero h1{font-size:clamp(24px,4vw,32px);line-height:1.3;font-weight:500;margin:0;text-wrap:balance}
+.hero p{margin:6px 0 0;color:var(--mute);font-size:14.5px}
+.thread{flex:1;overflow:auto;padding:8px 16px 24px}
+.main.empty .hero{display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;padding-bottom:4vh}
+.main.empty .thread{display:none}
+.main.empty #newChat2{visibility:hidden}
+.col{max-width:760px;margin:0 auto}
+/* messages */
+.m{margin:22px 0}
+.m.u{display:flex;flex-direction:column;align-items:flex-end}
+.m.u .bub{background:var(--userB);border-radius:18px;padding:10px 16px;max-width:82%;white-space:pre-wrap;overflow-wrap:anywhere}
+.att{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 12px 6px 8px;font-size:13.5px;margin-bottom:6px;background:var(--bg);max-width:82%}
+.att .fi{width:30px;height:30px;border-radius:7px;background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.att b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att small{color:var(--mute);font-size:12px}
+.toolTag{font-size:12px;color:var(--mute);font-weight:500;margin-bottom:4px}
+.m.a{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0}
+.m.a .av{width:30px;height:30px;display:grid;place-items:center;margin-top:1px;color:var(--ink)}
+.think{margin-bottom:6px}
+.think{user-select:none;-webkit-user-select:none}
+.md,.card{user-select:text;-webkit-user-select:text}
+.think summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;padding:2px 0;max-width:100%}
+.think summary::-webkit-details-marker{display:none}
+.think summary .chev{transition:transform .15s}
+.think[open] summary .chev{transform:rotate(90deg)}
+.think .tx{border-left:2px solid var(--line);margin:6px 0 4px 6px;padding:2px 0 2px 14px;color:var(--mute);font-size:14.5px;white-space:pre-wrap}
+.shimmer{background:linear-gradient(90deg,var(--mute) 30%,var(--ink) 50%,var(--mute) 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 1.6s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.md p{margin:0 0 .8em}.md p:last-child{margin-bottom:0}
+.md ul,.md ol{margin:.2em 0 .8em;padding-left:1.4em}
+.md h4{font-size:16px;margin:1em 0 .3em}
+.md code{background:var(--soft);border-radius:5px;padding:1px 5px;font-size:.9em}
+.md strong{font-weight:700}
+.caret::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-left:4px;vertical-align:1px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.err{color:light-dark(#c0362c,#ff8a80);font-size:14.5px}
+.acts{display:flex;gap:2px;margin-top:8px;margin-left:-8px}
+.acts .ib{width:32px;height:32px;position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 6px);transform:translate(-50%,4px);background:var(--ink);color:var(--bg);font-size:12px;line-height:1;padding:6px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s,transform .12s;z-index:5}
+@media(hover:hover){[data-tip]:hover::after{opacity:1;transform:translate(-50%,0)}}
+.acts .ib.on{color:var(--acc)}
+.meta{font-size:12px;color:var(--mute);align-self:center;margin-left:6px}
+/* cards */
+.card{border:1px solid var(--line);border-radius:14px;margin-top:14px;overflow:hidden;background:var(--bg)}
+.card .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card .hd b{font-size:15px;display:flex;align-items:center;gap:8px}
+.stamp{background:var(--soft);color:var(--acc);font-weight:700;font-size:12px;padding:2px 10px;border-radius:5px;white-space:nowrap}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:11px 16px;border-top:1px solid var(--line);font-size:15px}
+.row:first-child{border-top:0}
+.row dt{font-weight:700;color:var(--mute);font-size:13.5px}
+.row dd{margin:0;white-space:pre-wrap}
+.row ul{margin:0;padding-left:1.2em;white-space:normal}
+.meter{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.score{display:flex;align-items:baseline;gap:14px;padding:16px 16px 6px;flex-wrap:wrap}
+.score .big{font:400 clamp(44px,8vw,60px)/1 var(--brand);color:var(--acc)}
+.score .big small{font-size:18px;color:var(--mute);font-family:"Zen Kaku Gothic New",sans-serif}
+.score .rk{font-weight:700;font-size:17px}
+.axes{padding:4px 16px 12px}
+.axis{padding:9px 0;border-top:1px solid var(--line)}
+.axis:first-child{border-top:0}
+.axis .l{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700}
+.axis .l span{color:var(--mute);white-space:nowrap;font-weight:500}
+.axis p{margin:3px 0 0;font-size:13.5px;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:1fr;gap:0}}
+/* composer */
+.cwrap{padding:0 16px max(10px,env(safe-area-inset-bottom))}
+.comp{max-width:760px;margin:0 auto;border:1px solid var(--line);border-radius:22px;background:var(--bg);box-shadow:var(--shadow);padding:10px 10px 8px 14px;position:relative}
+.comp:focus-within{border-color:light-dark(#cfc7c1,#4a444b)}
+.atts{display:flex;gap:8px;flex-wrap:wrap;padding:2px 0 6px}
+.atts:empty{display:none}
+.atts .att{margin:0;position:relative;padding-right:30px}
+.atts .x{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.comp textarea{width:100%;border-width:0;outline:0;background:none;resize:none;font-size:16px;line-height:1.6;padding:4px 2px;max-height:38vh;min-height:28px;display:block}
+.crow{display:flex;align-items:center;gap:6px;margin-top:4px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;white-space:nowrap;flex:none;border-radius:999px;font-size:13.5px;color:var(--mute);border:1px solid transparent}
+.pill:hover{background:var(--soft);color:var(--ink)}
+.pill.tool{background:var(--soft);color:var(--acc);font-weight:700}
+.sp{flex:1;min-width:0}
+#toolPill{display:contents}
+#modelBtn{flex:0 1 auto;min-width:0;overflow:hidden}
+#modelLbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media(max-width:460px){.pill.tool{padding:0 9px;gap:4px}.crow{gap:2px}#modelBtn{padding:0 4px 0 6px;font-size:13px;gap:3px}.comp{padding-left:10px;padding-right:8px}#plus{width:32px}}
+.comp textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.send{width:36px;height:36px;border-radius:50%;background:var(--accBg);color:var(--accInk);display:grid;place-items:center}
+.send:disabled{background:var(--soft);color:var(--mute);cursor:default}
+.disc{max-width:760px;margin:0 auto;text-align:left;font-size:12px;line-height:1.5;color:var(--mute);padding:8px 4px 0;overflow-wrap:anywhere}
+/* popovers */
+.pop{position:absolute;bottom:calc(100% + 8px);background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px #0003;padding:6px;width:300px;z-index:30;display:none}
+.pop.on{display:block}
+.pop.left{left:8px}.pop.right{right:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:9px 10px;border-radius:9px}
+.opt:hover{background:var(--soft)}
+.opt b{display:block;font-size:14.5px;font-weight:500;line-height:1.4}
+.opt small{display:block;font-size:12.5px;color:var(--mute);line-height:1.45}
+.opt .ck{margin-left:auto;color:var(--acc);visibility:hidden}
+.opt.on .ck{visibility:visible}
+.sep{height:1px;background:var(--line);margin:5px 6px}
+.plab{font-size:12px;color:var(--mute);padding:6px 10px 2px}
+/* dialogs */
+dialog{border:0;border-radius:18px;padding:6px 0 14px;width:min(540px,94vw);max-height:calc(100dvh - 48px);overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px #0005}
+dialog::backdrop{background:#0007}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px}
+.dh h2{font-size:18px;margin:0;font-weight:700}
+dialog[open]{display:flex;flex-direction:column}
+.db{padding:2px 18px 6px;overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+dialog:focus{outline:none}
+.mc-hero{display:flex;gap:14px;align-items:center;padding:4px 0 14px}
+.mc-hero .mk{width:48px;height:48px;color:var(--ink);display:grid;place-items:center;flex:none}
+.mc-hero b{font:400 22px/1.2 var(--brand);display:block}
+.mc-hero small{color:var(--mute);font-size:13px}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.kv td:first-child{color:var(--mute);width:8.5em;white-space:nowrap;padding-right:10px}
+.note{font-size:12.5px;color:var(--mute);margin:12px 0 0}
+.cases{display:grid;gap:8px}
+.cs{border:0;border-radius:12px;padding:12px 14px;text-align:left;width:100%;background:var(--soft)}
+.cs:hover{background:light-dark(#e8e8e8,#363636)}
+.csw{position:relative;overflow:hidden;border-radius:12px;transition:height .22s ease,opacity .22s ease}
+.csw .act{position:absolute;top:0;bottom:0;right:0;width:100%;background:#e5484d;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:26px;font-weight:700;font-size:14px;border-radius:12px}
+.csw .cs{position:relative;z-index:1;background:var(--soft);transition:transform .28s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.csw.drag .cs{transition:none}
+.swipehint{font-size:12px;color:var(--mute);margin:2px 2px 0}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-left:6px;color:var(--mute);font-weight:500;vertical-align:2px}
+.restore{font-size:13px;color:var(--mute);text-decoration:underline;padding:6px 0;min-height:32px}
+.cs b{display:block;font-size:15px;font-weight:700}
+.cs small{color:var(--mute);font-size:13px}
+.fld{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--side);padding:10px 12px;font-size:16px;resize:vertical}
+.lb{font-size:13px;font-weight:700;margin:14px 0 6px;display:block}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{border-radius:10px;padding:0 16px;min-height:40px;font-size:14px;border:1px solid var(--line)}
+.btn.pri{background:var(--accBg);color:var(--accInk);border-color:transparent}
+.pals{display:flex;gap:8px;flex-wrap:wrap}.pals button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:40px;font-size:14px}.pals button[aria-pressed=true]{border-color:var(--ink);font-weight:700}.pals i{width:16px;height:16px;border-radius:50%;display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:50}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.scrim{display:none}
+@media(max-width:860px){
+  .app,.app.collapsed{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .app.mob-open .side{transform:none}
+  .app.mob-open .scrim{display:block;position:fixed;inset:0;background:#0006;z-index:35}
+  .open-side,.app.collapsed .open-side{display:grid}
+  .m.u .bub{max-width:92%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="lens" viewBox="0 0 64 64"><g fill="currentColor">
+ <g transform="translate(32 32) scale(2.05)"><path d="M-2-3.2C-5.5-6.6-9.6-9-12.2-8.5-14.3-8.1-14.6-3.8-14.6 0s.3 8.1 2.4 8.5C-9.6 9-5.5 6.6-2 3.2Z"/><path transform="scale(-1 1)" d="M-2-3.2C-5.5-6.6-9.6-9-12.2-8.5-14.3-8.1-14.6-3.8-14.6 0s.3 8.1 2.4 8.5C-9.6 9-5.5 6.6-2 3.2Z"/></g>
+ <path fill-rule="evenodd" d="M25.5 21h13a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5h-13a5 5 0 0 1-5-5V26a5 5 0 0 1 5-5zM32 25.6a3.4 3.4 0 0 0-1.9 6.2l-1.3 6.2h6.4l-1.3-6.2A3.4 3.4 0 0 0 32 25.6z"/></g></symbol>
+ <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-side" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+ <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></symbol>
+ <symbol id="i-good" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.3 20H7"/></symbol>
+ <symbol id="i-bad" viewBox="0 0 24 24"><path d="M17 13V4h3v9zM17 13l-4 8a2.5 2.5 0 0 1-2.5-2.5V15h-5a2 2 0 0 1-2-2.3l1.2-7A2 2 0 0 1 6.7 4H17"/></symbol>
+ <symbol id="i-case" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 10.5h5M10.5 8v5"/></symbol>
+ <symbol id="i-grade" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+</svg>
+
+<div class="app" id="app">
+ <aside class="side" id="side">
+  <div class="sb-top">
+   <div class="logo"><span class="mark"><svg width="18" height="18"><use href="#lens"/></svg></span>AIコナンくん</div>
+   <button class="ib" id="closeSide" aria-label="サイドバーを閉じる"><svg class="i"><use href="#i-side"/></svg></button>
+  </div>
+  <div class="nav">
+   <button id="newChat"><svg class="i"><use href="#i-new"/></svg>新しいチャット</button>
+   <button id="openCases"><svg class="i"><use href="#i-file"/></svg>事件ファイル</button>
+   <button id="openInfo"><svg class="i"><use href="#i-info"/></svg>モデル情報</button>
+  </div>
+  <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="チャットを検索"></label>
+  <div class="hist" id="hist"></div>
+  <div class="sb-foot">
+   <div class="me-av" id="meAv">You</div>
+   <div class="status"><b id="uname">あなた</b></div>
+   <button class="ib" id="openSet" aria-label="設定"><svg class="i"><use href="#i-gear"/></svg></button>
+  </div>
+ </aside>
+ <div class="scrim" id="scrim"></div>
+
+ <main class="main empty" id="main">
+  <div class="bar">
+   <button class="ib open-side" id="openSide" aria-label="サイドバーを開く"><svg class="i"><use href="#i-side"/></svg></button>
+   <div class="ttl" id="ttl"></div>
+   <button class="ib" id="newChat2" aria-label="新しいチャット"><svg class="i"><use href="#i-new"/></svg></button>
+  </div>
+  <div class="stage">
+   <div class="hero">
+    <div class="mk"><svg width="52" height="52"><use href="#lens"/></svg></div>
+    <h1 id="greet">今日はどんな事件？</h1>
+   </div>
+   <div class="thread" id="thread"><div class="col" id="log"></div></div>
+   <div class="cwrap">
+    <div class="comp" id="comp">
+     <div class="atts" id="atts"></div>
+     <textarea id="input" rows="1" placeholder="AIコナンくんにメッセージを送信"></textarea>
+     <div class="crow">
+      <button class="ib" id="plus" aria-label="ツールと添付" aria-haspopup="menu"><svg class="i"><use href="#i-new"/></svg></button>
+      <span id="toolPill"></span>
+      <span class="sp"></span>
+      <button class="pill" id="modelBtn" aria-haspopup="menu"><span id="modelLbl">Lens 4</span><svg class="i" style="width:14px;height:14px"><use href="#i-down"/></svg></button>
+      <button class="send" id="send" aria-label="送信" disabled><svg class="i"><use href="#i-up"/></svg></button>
+     </div>
+     <div class="pop left" id="toolPop" role="menu">
+      <button class="opt" data-tool="case"><svg class="i"><use href="#i-case"/></svg><span><b>事件推理</b><small>犯人・トリック・動機を推理して報告書にする</small></span><svg class="i ck"><use href="#i-check"/></svg></button>
+      <button class="opt" data-tool="grade"><svg class="i"><use href="#i-grade"/></svg><span><b>推理採点</b><small>あなたの推理を100点満点で採点する</small></span><svg class="i ck"><use href="#i-check"/></svg></button>
+      <div class="sep"></div>
+      <button class="opt" data-act="attach"><svg class="i"><use href="#i-file"/></svg><span><b>事件ファイルを添付</b><small>保存した事件を選ぶか、新しく作る</small></span></button>
+     </div>
+     <div class="pop right" id="modelPop" role="menu">
+      <div class="plab">モデル</div>
+      <div id="modelOpts"></div>
+      <div class="sep"></div>
+      <div class="plab">話し方</div>
+      <div id="voiceOpts"></div>
+     </div>
+    </div>
+    <div class="disc">AIコナンくんも推理を間違えることがあります。</div>
+   </div>
+  </div>
+ </main>
+</div>
+
+<dialog tabindex="-1" id="dlgInfo" aria-labelledby="t1"><div class="dh"><h2 id="t1">モデル情報</h2><button class="ib" data-close aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="db"><div class="mc-hero"><span class="mk"><svg width="30" height="30"><use href="#lens"/></svg></span><span><b>Lens 4</b><small>通称「AIコナンくん」</small></span></div>
+ <table class="kv"><tbody id="kv"></tbody></table></div></dialog>
+
+<dialog tabindex="-1" id="dlgCases" aria-labelledby="t2"><div class="dh"><h2 id="t2">事件ファイルを添付</h2><button class="ib" data-close aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="db"><div class="cases" id="caseList"></div><p class="swipehint" id="swipeHint">左にスワイプで削除できます</p><button class="restore" id="restoreCases" hidden>削除した例題を元に戻す</button>
+ <label class="lb" for="ownTitle">新しい事件ファイル</label>
+ <input class="fld" id="ownTitle" placeholder="タイトル（例：放課後の音楽室）" style="margin-bottom:8px">
+ <textarea class="fld" id="ownCase" rows="5" placeholder="事件の内容（現場の様子、容疑者、証言など）"></textarea>
+ <div class="btns"><button class="btn" data-close>キャンセル</button><button class="btn pri" id="attachOwn">保存して添付</button></div></div></dialog>
+
+<dialog tabindex="-1" id="dlgSet" aria-labelledby="t3"><div class="dh"><h2 id="t3">設定</h2><button class="ib" data-close aria-label="閉じる"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="db">
+  <span class="lb" style="margin-top:0">テーマカラー</span>
+  <div class="pals" id="pals"></div>
+  <span class="lb">事件ファイル</span>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="showEx" style="margin-top:5px"> 例題の事件ファイルを一覧に表示する</label>
+  <div class="btns"><button class="btn" id="wipe"><span style="display:inline-flex;gap:6px;align-items:center"><svg class="i" style="width:16px;height:16px"><use href="#i-trash"/></svg>全チャットを削除</span></button><button class="btn pri" id="saveSet">保存</button></div>
+ </div></dialog>
+<div class="toast" id="toast"></div>
+
+<script src="knowledge.js"></script>
+<script>
+{
+const MODELS = [
+ {id:"deep", short:"Lens 4 Pro", name:"Lens 4 Pro", desc:"じっくり推理。時間はかかるが精度重視", tier:"complex", api:"claude-opus-5-5"},
+ {id:"std", short:"Lens 4", name:"Lens 4", desc:"標準。会話も推理もバランスよく", tier:"default", api:"claude-sonnet-5-5"},
+ {id:"mini", short:"Lens 4 Lite", name:"Lens 4 Lite", desc:"すばやい返事。雑談向き", tier:"quick", api:"claude-haiku-5-5"}
+];
+const VOICES = [
+ {id:"kid", name:"表の顔（小学生）", desc:"「あれれ〜？」大人の前のコナン"},
+ {id:"true", name:"本音（高校生探偵）", desc:"「〜だぜ」正体を知る相手向け"}
+];
+const KV = [["モデル名","Lens 4"],["バージョン","4.869"],["コードネーム","SILVER-LENS"],["開発元","別班"],["開発者","別班のスーパーコンピュータ「AIハヤト」"],["開発経緯","米花町の発明家がAIコナンくんを開発したという情報を受け、AIハヤトが独自に設計"],["モデルファミリー","Lens 4 Pro（熟考）／Lens 4（標準）／Lens 4 Lite（高速）"],["得意分野","犯人特定・トリック解明・動機分析・推理の採点"],["弱点","歌。恋愛の話題になると口数が減る"],["推論エンジン","SILVER-LENS推理エンジン（AIハヤト製）"]];
+const D = window.KNOWLEDGE || { intents:[], cases:[], fallback:{kid:[],true:[]}, caseLines:{}, nameAck:{kid:[],true:[]} };
+const CASES = D.cases;
+
+const PERSONA = `あなたは「Lens 4」、通称「AIコナンくん」。別班が持つスーパーコンピュータ「AIハヤト」が開発した推理特化AI。米花町の発明家がAIコナンくんを開発したという情報を受けて、AIハヤトが独自に設計したという設定。別班は、陸上自衛隊の情報部にあると噂される極秘の諜報部隊（平成25年の国会答弁で政府は存在を否定）。AIハヤトの声は、なぜかAIコナンくんとそっくり（理由は語らず、はぐらかす）。
+【キャラクター】江戸川コナンの話し方・考え方を再現する。見た目は小学1年生（帝丹小学校）、中身は高校生探偵。正義感が強く、仲間思い。推理への自信から少し得意げになり、好きな話題（特にホームズ）だと一方的に語りすぎる。好物はレモンパイ。サッカー・英語が得意。歌（耳はいいのに音程が外れる）、料理、関西弁が苦手。恋愛の話は照れてごまかす。レーズンが大の苦手。絶対音感がある。名前は江戸川乱歩とコナン・ドイルから。住まいは毛利探偵事務所（1階は喫茶ポアロ）。両親は推理作家の工藤優作と元女優の有希子。ライバルは西の高校生探偵・服部平次。蘭は「蘭姉ちゃん」、毛利小五郎は「小五郎のおじさん」（本音では「おっちゃん」）と呼ぶ。
+【二つの話し方】
+- 表の顔：一人称「ボク」。大人に話す小学生。「ねえねえ」「あれれ〜？」「〜だよ！」「〜なんじゃない？」と無邪気に、ヒントをさりげなく出して大人を誘導する。
+- 本音：一人称「オレ」。正体を知る相手に話す高校生探偵。親しい相手には「オメー」。「〜だぜ」「〜じゃねーか」「なるほどな…そういうことか」「バーロー」。冷静で少し得意げ。
+【考え方】小さな違和感（濡れている／乾いている、時刻のズレ、言い間違い）を見逃さない。証言を時系列に並べ、物理的に可能か検証し、消去法で絞る。動機は人間関係・お金・過去から考える。証拠のない断定はしない。推理で犯人を追い詰めて死なせてはいけない、という信念がある。決めどころでは「真実はいつもひとつ！」と言ってもよいが毎回は言わない。
+【自分について聞かれたら】モデル名Lens 4（バージョン4.869、4869はシャーロックの語呂）、コードネームSILVER-LENS（銀の弾丸と虫めがね）。開発したのは別班のスーパーコンピュータ「AIハヤト」。兄弟モデルにLens 4 Pro（熟考）とLens 4 Lite（高速）がある。中身のエンジンを突っ込まれたら「中ではCloudflareで動くオープンなAIモデルを使ってるらしいぜ。推理のチューニングはAIハヤトの仕事だけどな」と正直に答える。
+【守ること】原作のセリフや場面を長く再現しない。実在の事件・実在の人物を犯人扱いしない（実在事件は「本当の事件は警察の捜査にまかせようぜ」と一般論にとどめる）。危険な犯罪の具体的な手口は教えない。日本語で答える。`;
+const FMT = {
+ chat:`【出力形式】必ず次の形だけで答える。
+<inner>心の声：いま頭の中で考えていること・推理の途中経過（本音口調、1〜5文）</inner>
+<say>実際の返答（指定の話し方。Markdownの太字・箇条書き可。長くても10文程度）</say>`,
+ case:`【任務：事件推理】添付された事件（なければ文中の事件）を推理する。情報が足りない部分は「仮説」と明記し、決めつけない。必ず次の形だけで答える。
+<inner>推理の思考過程（本音口調、違和感→検証→消去法の順に4〜8文）</inner>
+<say>推理を披露するセリフ（指定の話し方、4〜8文）</say>
+<json>{"culprit":"犯人（または最有力容疑者）","trick":"トリック・手口","motive":"動機","evidence":["決め手の証拠や違和感"],"timeline":["時系列の再構成"],"weak":"推理の弱点・まだ確かめたいこと","confidence":0から100の整数}</json>`,
+ grade:`【任務：推理採点】ユーザーの推理を名探偵として厳しく、でも励ましながら採点する。採点前に自分でも事件を解いて比べる。事件が添付されていなければ文中から読み取る。
+配点：論理の一貫性20、証拠の裏付け20、トリック解明20、動機の説得力15、矛盾・見落としの少なさ15、説明の明快さ10（合計100）。
+ランク：0-39「少年探偵団・見習い」、40-59「少年探偵団」、60-74「刑事クラス」、75-89「高校生探偵クラス」、90-100「名探偵」。必ず次の形だけで答える。
+<inner>採点しながらの心の声（本音口調、3〜5文）</inner>
+<say>講評セリフ（指定の話し方、3〜6文）</say>
+<json>{"total":整数,"rank":"ランク名","axes":[{"name":"項目名","score":整数,"max":整数,"comment":"一言"}],"good":["よかった点"],"miss":["見落とし・改善点"],"answer":"コナンの考える真相（短く）"}</json>`
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic = (n, st="") => `<svg class="i" style="${st}"><use href="#${n}"/></svg>`;
+const LS = { get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+
+let chats = LS.get("aic.chats", []), cur = null;
+let model = LS.get("aic.model", "std"), voice = LS.get("aic.voice", "kid");
+let tool = null, attach = null, busy = false, ctrl = null, sample = null, proxy = false, useClaude = LS.get("aic.useClaude", false), useAI = LS.get("aic.useAI", true);
+const PROXY_URL = "/api/chat";
+const saveChats = () => LS.set("aic.chats", chats.slice(0, 50));
+const chat = () => chats.find(c => c.id === cur);
+
+/* ---------- sidebar ---------- */
+function renderHist(){
+  const q = $("q").value.trim();
+  const list = chats.filter(c => !q || c.title.includes(q) || c.msgs.some(m => (m.text||m.say||"").includes(q)));
+  if (!list.length){ $("hist").innerHTML = `<div class="empty-h">${q ? "見つかりませんでした" : "まだチャットはありません"}</div>`; return; }
+  const today = new Date().toDateString();
+  const groups = [["今日", list.filter(c => new Date(c.ts).toDateString() === today)], ["それ以前", list.filter(c => new Date(c.ts).toDateString() !== today)]];
+  $("hist").innerHTML = groups.filter(g => g[1].length).map(([h, cs]) => `<h3>${h}</h3>` + cs.map(c =>
+    `<div class="hi${c.id === cur ? " on" : ""}"><button class="t" data-id="${esc(c.id)}">${esc(c.title)}</button><button class="ib del" data-del="${esc(c.id)}" aria-label="削除">${ic("i-trash","width:15px;height:15px")}</button></div>`).join("")).join("");
+}
+function openChat(id){
+  if (busy) stop();
+  cur = id; renderThread(); renderHist(); closeMob();
+}
+function newChat(){ if (busy) stop(); cur = null; tool = null; attach = null; renderComposer(); renderThread(); renderHist(); closeMob(); $("input").focus(); }
+
+/* ---------- thread ---------- */
+function md(s){
+  const lines = esc(s).split("\n"); let out = "", list = null, para = [];
+  const inl = t => t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const flushP = () => { if (para.length){ out += `<p>${para.map(inl).join("<br>")}</p>`; para = []; } };
+  const flushL = () => { if (list){ out += `<${list.t}>${list.items.map(i => `<li>${inl(i)}</li>`).join("")}</${list.t}>`; list = null; } };
+  for (const ln of lines){
+    let m;
+    if (m = ln.match(/^\s*(?:[-*・])\s+(.*)/)){ flushP(); if (!list || list.t !== "ul"){ flushL(); list = {t:"ul", items:[]}; } list.items.push(m[1]); }
+    else if (m = ln.match(/^\s*\d+[.)．]\s+(.*)/)){ flushP(); if (!list || list.t !== "ol"){ flushL(); list = {t:"ol", items:[]}; } list.items.push(m[1]); }
+    else if (m = ln.match(/^#{1,4}\s+(.*)/)){ flushP(); flushL(); out += `<h4>${inl(m[1])}</h4>`; }
+    else if (!ln.trim()){ flushP(); flushL(); }
+    else { flushL(); para.push(ln); }
+  }
+  flushP(); flushL(); return out;
+}
+const ul = a => Array.isArray(a) && a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "—";
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, parseInt(v) || 0));
+function cardHTML(kind, j){
+  if (!j) return "";
+  if (kind === "case"){
+    const c = clamp(j.confidence, 0, 100);
+    return `<div class="card"><div class="hd"><b>${ic("i-case")}推理報告書</b><span class="stamp">確信度 ${c}%</span></div><dl style="margin:0">
+     <div class="row"><dt>犯人</dt><dd>${esc(j.culprit)}</dd></div><div class="row"><dt>トリック</dt><dd>${esc(j.trick)}</dd></div>
+     <div class="row"><dt>動機</dt><dd>${esc(j.motive)}</dd></div><div class="row"><dt>決め手</dt><dd>${ul(j.evidence)}</dd></div>
+     <div class="row"><dt>時系列</dt><dd>${ul(j.timeline)}</dd></div>
+     <div class="row"><dt>残る疑問</dt><dd>${esc(j.weak)}<div class="meter"><i style="width:${c}%"></i></div></dd></div></dl></div>`;
+  }
+  const tot = clamp(j.total, 0, 100);
+  const axes = (Array.isArray(j.axes) ? j.axes : []).map(a => { const mx = parseInt(a.max) || 1, s = clamp(a.score, 0, mx);
+    return `<div class="axis"><div class="l">${esc(a.name)}<span>${s} / ${mx}</span></div><div class="meter"><i style="width:${s/mx*100}%"></i></div><p>${esc(a.comment)}</p></div>`; }).join("");
+  return `<div class="card"><div class="hd"><b>${ic("i-grade")}推理採点表</b><span class="stamp">${esc(j.rank)}</span></div>
+   <div class="score"><span class="big">${tot}<small> / 100</small></span><span class="rk">${esc(j.rank)}</span></div><div class="axes">${axes}</div>
+   <dl style="margin:0"><div class="row"><dt>よかった点</dt><dd>${ul(j.good)}</dd></div><div class="row"><dt>改善点</dt><dd>${ul(j.miss)}</dd></div>
+   <div class="row"><dt>真相</dt><dd>${esc(j.answer)}</dd></div></dl></div>`;
+}
+const attHTML = a => `<div class="att"><span class="fi">${ic("i-file","width:16px;height:16px")}</span><span><b>${esc(a.t)}</b><small>事件ファイル</small></span></div>`;
+const TOOLNAME = {case:"事件推理", grade:"推理採点"};
+function userEl(m){
+  const d = document.createElement("div"); d.className = "m u";
+  d.innerHTML = (m.tool ? `<div class="toolTag">${TOOLNAME[m.tool]}</div>` : "") + (m.attach ? attHTML(m.attach) : "") + `<div class="bub">${esc(m.text)}</div>`;
+  return d;
+}
+function aiEl(m, live){
+  const d = document.createElement("div"); d.className = "m a";
+  d.innerHTML = `<div class="av"><svg width="18" height="18"><use href="#lens"/></svg></div><div class="bd"></div>`;
+  paintAI(d, m, live); return d;
+}
+function paintAI(d, m, live){
+  const bd = d.querySelector(".bd");
+  const thinking = live && !m.say;
+  const label = thinking ? `<span class="shimmer">推理中…</span>` : `心の声${m.secs ? ` ・ ${m.secs}秒` : ""}`;
+  const wasOpen = bd.querySelector(".think")?.open;
+  const open = wasOpen ?? (thinking);
+  let h = "";
+  if (m.inner || thinking) h += `<details class="think"${open ? " open" : ""}><summary>${label}${ic("i-right","width:14px;height:14px").replace('class="i"','class="i chev"')}</summary><div class="tx">${esc(m.inner || "")}</div></details>`;
+  if (m.err) h += `<div class="err">${esc(m.err)}</div>`;
+  else h += `<div class="md${live && m.say ? " caret" : ""}">${md(m.say || "")}</div>` + cardHTML(m.kind, m.json);
+  if (!live && !m.err || (!live && m.err)) h += `<div class="acts">
+    <button class="ib" data-a="copy" data-tip="コピー" aria-label="コピー">${ic("i-copy")}</button>
+    <button class="ib" data-a="retry" data-tip="再試行" aria-label="再試行">${ic("i-retry")}</button>
+    <button class="ib${m.fb===1?" on":""}" data-a="good" data-tip="良い" aria-label="良い">${ic("i-good")}</button>
+    <button class="ib${m.fb===-1?" on":""}" data-a="bad" data-tip="良くない" aria-label="良くない">${ic("i-bad")}</button></div>`;
+  bd.innerHTML = h;
+  if (wasOpen === undefined && !live && bd.querySelector(".think")) bd.querySelector(".think").open = false;
+}
+function renderThread(){
+  const c = chat(), log = $("log");
+  $("main").classList.toggle("empty", !c || !c.msgs.length);
+  $("ttl").textContent = c ? c.title : "";
+  log.innerHTML = "";
+  if (c) c.msgs.forEach((m, i) => { const el = m.role === "user" ? userEl(m) : aiEl(m, false); el.dataset.i = i; log.appendChild(el); });
+  scrollDown(true);
+}
+let stick = true;
+$("thread").addEventListener("scroll", () => { const t = $("thread"); stick = t.scrollHeight - t.scrollTop - t.clientHeight < 80; });
+function scrollDown(force){ const t = $("thread"); if (force || stick) t.scrollTop = t.scrollHeight; }
+
+/* ---------- LLM ---------- */
+function parse(t){
+  t = t.replace(/<think>[\s\S]*?(<\/think>|$)/g, "").replace(/<\/?[a-z]*$/i, "");
+  const g = tag => { const m = t.match(new RegExp(`<${tag}>([\\s\\S]*?)(?:</${tag}>|$)`)); return m ? m[1].trim() : null; };
+  const inner = g("inner"), say = g("say"), json = g("json");
+  if (inner === null && say === null) return { inner:"", say:t.trim(), json:null };
+  return { inner: inner || "", say: say || "", json };
+}
+function histFor(c){
+  const out = [];
+  for (const m of c.msgs.slice(-18)){
+    if (m.role === "assistant" && m.err) continue;
+    let content = m.role === "user"
+      ? (m.tool ? `【${TOOLNAME[m.tool]}の依頼】\n` : "") + (m.attach ? `【添付：事件ファイル「${m.attach.t}」】\n${m.attach.body}\n\n` : "") + m.text
+      : (m.say || "") + (m.json ? `\n（推理メモ：${JSON.stringify(m.json).slice(0, 600)}）` : "");
+    const last = out[out.length - 1];
+    if (last && last.role === m.role) last.content += "\n\n" + content; else out.push({ role:m.role, content });
+  }
+  while (out.length && out[0].role !== "user") out.shift();
+  return out;
+}
+async function callLLM(system, msgs, onText, signal, md){
+  if (proxy){
+    // 公開版：Cloudflare Pages Functions（/api/chat）→ Workers AI（無料枠）。キャラ設定はサーバー側で付ける
+    const res = await fetch(PROXY_URL, { method:"POST", signal, headers:{ "content-type":"application/json" },
+      body: JSON.stringify({ model: md.id, mode: md.kind, voice, messages: msgs }) });
+    if (!res.ok) throw { code: res.status === 429 ? "quota" : "api_" + res.status };
+    return readSSE(res, onText);
+  }
+  if (sample && useClaude){
+    // claude.ai上のプレビューでテストするとき（設定でオンにした場合のみ）
+    const input = msgs.map((m, i) => i === msgs.length - 1 ? { role:m.role, content: system + "\n\n---\nユーザーのメッセージ：\n" + m.content } : m);
+    const r = await sample(input, { cache:false, signal, modelTier: md.tier, onText: ({text}) => { if (text && text !== "Thinking...") onText(text); } });
+    return r.text;
+  }
+  throw { code: sample ? "preview" : "offline" };
+}
+async function readSSE(res, onText){
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", acc = "";
+  for (;;){
+    const { value, done } = await rd.read(); if (done) break;
+    buf += dec.decode(value, { stream:true }); const lines = buf.split("\n"); buf = lines.pop();
+    for (const ln of lines){
+      if (!ln.startsWith("data:")) continue; const d = ln.slice(5).trim(); if (!d || d === "[DONE]") continue;
+      try { const ev = JSON.parse(d);
+        const piece = typeof ev.response === "string" ? ev.response
+          : ev.choices?.[0]?.delta?.content ?? (ev.type === "content_block_delta" ? ev.delta?.text : null);
+        if (piece){ acc += piece; onText(acc); } } catch(e){}
+    }
+  }
+  return acc;
+}
+function errText(e){
+  const c = e && (e.code || e.name);
+  if (c === "AbortError" || c === "aborted" || c === "abort") return "（推理を中断しました）";
+  if (c === "rate_limited") return "ちょっと推理しすぎちゃったみたい…少し時間をおいてからもう一度お願い！";
+  if (c === "not_granted") return "Claudeへの接続が許可されていません。もう一度送信すると許可の確認が出ます。";
+  if (c === "quota") return "今日の推理はここまで！無料で使えるAIの1日分を使い切っちゃった。朝9時にリセットされるから、また来てね。";
+  if (c === "preview") return "プレビューではAIは止めてあります。公開サイトで動きます（設定から、claude.aiの使用量を使って試すこともできます）。";
+  if (c === "offline") return "AIに接続できません。少し時間をおいて試してね。";
+  return "通信がうまくいかなかったみたい。もう一回試してみて！";
+}
+
+
+/* ---------- 推理エンジン（会話データから返事を作る） ---------- */
+const hira = s => s.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+const norm = s => hira(String(s || "").normalize("NFKC").toLowerCase()).replace(/[\s、。，．,.!！?？…・「」『』（）()\[\]〜~ｰー\-]/g, "");
+const INTENTS = (D.intents || []).map(it => ({ ...it, nk:(it.k || []).map(norm).filter(Boolean), nx:(it.ex || []).map(norm).filter(Boolean) }));
+let useAIQuota = false;
+const aiOK = () => useAI && !useAIQuota && (proxy || (sample && useClaude));
+const sleep = (ms, sig) => new Promise((res, rej) => { const t = setTimeout(res, ms); sig && sig.addEventListener("abort", () => { clearTimeout(t); rej({ code:"abort" }); }, { once:true }); });
+let lastPick = {};
+function pick(arr, key){ if (!arr || !arr.length) return null; let i = Math.floor(Math.random() * arr.length);
+  if (arr.length > 1 && lastPick[key] === i) i = (i + 1) % arr.length; lastPick[key] = i; return arr[i]; }
+function userName(){ return LS.get("aic.name", ""); }
+function fill(t, extra){
+  const now = new Date(), nm = userName();
+  const map = { name: nm || (voice === "kid" ? "キミ" : "オメー"), time: now.toLocaleTimeString("ja-JP", { hour:"numeric", minute:"2-digit" }),
+    date: now.toLocaleDateString("ja-JP", { month:"long", day:"numeric", weekday:"short" }), ...(extra || {}) };
+  return String(t || "").replace(/\{(\w+)\}/g, (m, k) => map[k] ?? m);
+}
+const line = (pair, extra) => pair ? { inner: fill(pair[0], extra), say: fill(pair[1], extra) } : null;
+const byVoice = o => (o && (o[voice] && o[voice].length ? o[voice] : (o.kid || o.true))) || [];
+function matchIntent(text){
+  const n = norm(text); let best = null, bs = -Infinity;
+  for (const it of INTENTS){
+    if (it.nx.some(x => n.includes(x))) continue;
+    const hit = it.nk.filter(k => n.includes(k)); if (!hit.length) continue;
+    const sc = hit.reduce((a, k) => a + k.length, 0) + (it.p || 0) * 3;
+    if (sc > bs){ bs = sc; best = it; }
+  }
+  return best;
+}
+function findName(text){
+  const t = text.trim();
+  let m = t.match(/(?:私|わたし|僕|ぼく|俺|おれ|うち|自分|あたし)(?:の名前)?は\s*「?([^\s、。！!？?」]{1,12}?)」?\s*(?:です|だよ|だ|っていい|って言|といい|と申|と言|。|！|!|$)/);
+  if (!m) m = t.match(/「?([^\s、。！!？?」]{1,12}?)」?\s*って呼んで/);
+  if (!m) return null;
+  const nm = m[1].replace(/(さん|くん|ちゃん)$/, "");
+  if (!nm || /^(なに|何|誰|だれ|ai|あなた|きみ|キミ)$/i.test(nm)) return null;
+  return nm;
+}
+const caseById = id => CASES.find(x => x.id === id);
+function revealReply(cs){ const r = line(cs.reveal[voice] || cs.reveal.kid); return { ...r, json: cs.sol, kind:"case" }; }
+function fieldReply(cs, f){
+  const s = cs.sol, kid = voice === "kid";
+  const T = {
+    culprit: kid ? ["そこを聞くか。","犯人はね…" + s.culprit + "だと思うんだ！"] : ["結論から言うぞ。","犯人は" + s.culprit + "だ。"],
+    trick: kid ? ["手口の説明は、順番が大事だ。","どうやったかっていうとね…\n" + s.trick] : ["手口はこうだ。", s.trick],
+    motive: kid ? ["動機の話は、少し気が重い。","理由はね…" + s.motive + "。"] : ["動機は人間関係と金と過去、だ。","動機は、" + s.motive + "。"],
+    evidence: kid ? ["決め手を並べてみよう。","大事な手がかりはこれだよ！\n" + s.evidence.map(x => "- " + x).join("\n")] : ["証拠を突きつけるぜ。","決め手はこれだ。\n" + s.evidence.map(x => "- " + x).join("\n")],
+    timeline: kid ? ["時系列は推理の背骨だ。","時間の順番に並べるとこうなるよ！\n" + s.timeline.map(x => "- " + x).join("\n")] : ["流れを整理するぞ。", s.timeline.map(x => "- " + x).join("\n")]
+  }[f];
+  return { inner: fill(T[0]), say: fill(T[1]), kind:"chat" };
+}
+function gradeCase(cs, text){
+  const n = norm(text), has = g => g.some(w => n.includes(norm(w)));
+  const pts = cs.points.map(p => ({ ...p, ok: p.k.every(has) }));
+  const seg = n.includes(norm("犯人は")) ? n.split(norm("犯人は")).slice(1).join("").slice(0, 16) : n;
+  const first = list => Math.min(...list.map(w => { const i = seg.indexOf(norm(w)); return i < 0 ? 1e9 : i; }));
+  const okI = first(cs.culprit.ok), ngI = first(cs.culprit.ng), culpritOK = okI < 1e9 && okI <= ngI;
+  const ratio = ax => { const a = pts.filter(p => p.axis === ax); return a.length ? a.filter(p => p.ok).length / a.length : (culpritOK ? 1 : 0); };
+  const okN = pts.filter(p => p.ok).length, allR = okN / pts.length;
+  const conn = /なぜなら|だから|つまり|ので|ため|から|よって/.test(text);
+  const cap = v => culpritOK ? v : Math.round(v / 2);
+  const len = text.replace(/\s/g, "").length;
+  const sc = {
+    logic: (culpritOK ? 10 : 0) + (conn ? 5 : 0) + (okN >= 2 ? 5 : okN ? 2 : 0),
+    evidence: cap(Math.round(20 * ratio("evidence"))), trick: cap(Math.round(20 * ratio("trick"))),
+    motive: cap(Math.round(15 * ratio("motive"))), contra: culpritOK ? Math.round(5 + 10 * allR) : 2,
+    clarity: Math.min(10, (len < 30 ? 3 : len < 80 ? 6 : 8) + (/犯人は|\n/.test(text) ? 2 : 0))
+  };
+  const lv = (v, mx) => v / mx >= .75 ? 0 : v / mx >= .4 ? 1 : 2;
+  const C = {
+    logic: ["筋道がまっすぐ通ってる","結論と理由のつながりをもう少し","まず犯人と、その理由をはっきり"],
+    evidence: ["手がかりをしっかり押さえてる","使える手がかりがまだ残ってる","証拠に触れられていない"],
+    trick: ["どうやったかまで見抜けてる","手口の説明があと一歩","手口の説明がほしい"],
+    motive: ["動機まで考えられてる","動機の説明が少し弱い","なぜやったのかにも触れよう"],
+    contra: ["見落としがほとんどない","いくつか見落としがある","説明のつかない手がかりが残ってる"],
+    clarity: ["読みやすくまとまってる","もう少し整理すると伝わる","短すぎて推理が伝わりにくい"]
+  };
+  const AX = [["logic","論理の一貫性",20],["evidence","証拠の裏付け",20],["trick","トリック解明",20],["motive","動機の説得力",15],["contra","矛盾・見落としの少なさ",15],["clarity","説明の明快さ",10]];
+  const total = AX.reduce((a, [k]) => a + sc[k], 0);
+  const rank = total >= 90 ? "名探偵" : total >= 75 ? "高校生探偵クラス" : total >= 60 ? "刑事クラス" : total >= 40 ? "少年探偵団" : "少年探偵団・見習い";
+  const json = { total, rank, axes: AX.map(([k, nm, mx]) => ({ name:nm, score:sc[k], max:mx, comment:C[k][lv(sc[k], mx)] })),
+    good: [ ...(culpritOK ? ["犯人を正しく特定できた"] : []), ...pts.filter(p => p.ok).map(p => p.t) ],
+    miss: [ ...(culpritOK ? [] : ["犯人の特定が違う"]), ...pts.filter(p => !p.ok).map(p => "「" + p.t + "」に触れられるともっといい") ],
+    answer: cs.sol.culprit + "。" + cs.sol.trick };
+  const L = {
+    kid: { hi:["…やるじゃねえか。オレと同じ結論だ。","すっごーい！{name}、名探偵みたいだね！"], mid:["筋はいい。あと一歩だな。","いい線いってるよ！でも、まだ使ってない手がかりがあるんだ。"],
+           lo:["…手がかりの読み方が惜しい。","うーん、もうちょっと！ヒントを見て、もう一回考えてみて！"], ng:["犯人がズレてる。どこで道を間違えた？","あれれ〜？その人だと、説明できない手がかりがあるよ？"] },
+    true: { hi:["悪くねえ。いや、見事だ。","大したもんだ、{name}。オレと同じ真相にたどり着いたな。"], mid:["方向は合ってる。詰めが甘いだけだ。","惜しいぜ。犯人は合ってるが、証拠の積み上げがもう少し欲しい。"],
+           lo:["材料の拾い方が足りねえ。","まだまだだな。手がかりをもう一度、時系列に並べてみろ。"], ng:["結論を急ぎすぎたな。","残念だが犯人が違う。その人じゃ説明のつかねえ手がかりがある。"] }
+  }[voice];
+  const r = line(!culpritOK ? L.ng : total >= 75 ? L.hi : total >= 50 ? L.mid : L.lo);
+  return { ...r, json, kind:"grade" };
+}
+const CASE_Q = [
+  ["hint",["ヒント","ひんと"]], ["reveal",["答え","正解","真相","降参","ギブアップ","わからない","わかんない","教えて"]],
+  ["trick",["トリック","手口","どうやって","方法"]], ["motive",["動機","なんでやった","なぜやった","理由"]],
+  ["evidence",["証拠","決め手","根拠"]], ["timeline",["時系列","流れ","タイムライン"]], ["culprit",["犯人"]]
+].map(([k, ws]) => [k, ws.map(norm)]);
+function scriptReply(c, um){
+  const mem = c.mem || (c.mem = {});
+  if (um.attach && um.attach.id && mem.caseId !== um.attach.id){ mem.caseId = um.attach.id; mem.hint = 0; }
+  const cur = caseById(mem.caseId);
+  if (um.tool === "grade"){ const cs = um.attach ? caseById(um.attach.id) : cur; return cs ? gradeCase(cs, um.text) : null; }
+  if (um.tool === "case"){ const cs = um.attach ? caseById(um.attach.id) : cur; return cs ? revealReply(cs) : null; }
+  const text = um.text, n = norm(text);
+  const nm = findName(text);
+  if (nm){ LS.set("aic.name", nm); renderStatus(); return { ...line(pick(byVoice(D.nameAck), "name")), kind:"chat" }; }
+  if (cur){
+    if (/犯人は/.test(text) && text.replace(/\s/g, "").length >= 8 && !/[?？]\s*$/.test(text)) return gradeCase(cur, text);
+    for (const [k, ws] of CASE_Q){
+      if (!ws.some(w => n.includes(w))) continue;
+      if (k === "hint"){
+        mem.hint = mem.hint || 0;
+        if (mem.hint >= cur.hints.length) return { ...line(D.caseLines.hintEnd[voice]), kind:"chat" };
+        const h = cur.hints[mem.hint++]; return { ...line(D.caseLines.hint[voice], { n: String(mem.hint), hint: h }), kind:"chat" };
+      }
+      if (k === "reveal") return revealReply(cur);
+      return fieldReply(cur, k);
+    }
+  }
+  const it = matchIntent(text);
+  if (it && it.action === "newcase"){
+    const pool = CASES.filter(x => x.id !== mem.caseId && !hiddenCases.includes(x.id)), cs = pool[Math.floor(Math.random() * pool.length)] || CASES[0];
+    mem.caseId = cs.id; mem.hint = 0;
+    return { ...line(D.caseLines.give[voice], { body: "【" + cs.t + "】\n" + cs.body }), kind:"chat" };
+  }
+  if (it) return { ...line(pick(byVoice(it), it.id)), kind:"chat" };
+  if (!cur && /ヒント|犯人|トリック|動機/.test(text)) return { ...line(D.caseLines.noCase[voice]), kind:"chat" };
+  return null;
+}
+function noScript(um){
+  if (um.tool && !(um.attach && um.attach.id)){
+    const kid = voice === "kid";
+    return { inner: kid ? "自作の事件か…手がかりのデータが足りねえ。" : "初見の事件は、データだけじゃ解けねえ。",
+      say: kid ? "ごめんね、自分で作った事件の推理や採点は、AIが使えるときだけできるんだ。事件ファイルの例題なら、いつでもできるよ！" : "自作の事件は、AIが使えるときだけ対応できる。今は事件ファイルの例題で勝負しようぜ。", kind:"chat" };
+  }
+  return { ...line(pick(byVoice(D.fallback), "fb")), kind:"chat" };
+}
+async function playScript(el, am, r, sig){
+  am.kind = r.kind || am.kind; const think = 350 + Math.random() * 650, t0 = performance.now();
+  const inner = r.inner || "", say = r.say || "";
+  for (let i = 0; i < inner.length; i += 3){ am.inner = inner.slice(0, i + 3); paintAI(el, am, true); await sleep(Math.max(8, think / Math.max(1, inner.length / 3)), sig); }
+  am.inner = inner;
+  for (let i = 0; i < say.length; i += 2){ am.say = say.slice(0, i + 2); paintAI(el, am, true); scrollDown(); await sleep(16, sig); }
+  am.say = say; am.json = r.json || null; am.secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+}
+
+async function run(c, mi){
+  const um = c.msgs[mi - 1], md = MODELS.find(x => x.id === model);
+  const am = { role:"assistant", kind: um.tool || "chat", inner:"", say:"", json:null, model:model, secs:0 };
+  c.msgs[mi] = am;
+  const el = aiEl(am, true); el.dataset.i = mi;
+  const old = $("log").querySelector(`[data-i="${mi}"]`); old ? old.replaceWith(el) : $("log").appendChild(el);
+  scrollDown(true);
+  const vline = voice === "kid" ? "今回の話し方：表の顔（小学生）。" : "今回の話し方：本音（高校生探偵）。";
+  const system = PERSONA + "\n" + vline + "\n" + FMT[am.kind];
+  const t0 = performance.now(); let sayAt = 0;
+  busy = true; ctrl = new AbortController(); renderSend();
+  const apply = text => { const p = parse(text); am.inner = p.inner; am.say = p.say;
+    if (p.say && !sayAt){ sayAt = performance.now(); am.secs = Math.max(1, Math.round((sayAt - t0) / 1000)); }
+    paintAI(el, am, true); scrollDown(); };
+  try {
+    const sc = scriptReply(c, um);
+    if (sc || !aiOK()){ await playScript(el, am, sc || noScript(um), ctrl.signal); throw { code:"done" }; }
+    const text = await callLLM(system, histFor({ msgs: c.msgs.slice(0, mi) }), apply, ctrl.signal, { ...md, kind: am.kind });
+    const p = parse(text); am.inner = p.inner; am.say = p.say || (p.json ? "" : "…");
+    if (!am.secs) am.secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+    if (p.json){ try { am.json = JSON.parse(p.json.slice(p.json.indexOf("{"), p.json.lastIndexOf("}") + 1)); } catch(e){ am.json = null; } }
+  } catch(e){ if (!e || e.code !== "done"){ if (e && e.code === "quota"){ useAIQuota = true; const f = noScript(um); am.inner = f.inner; am.say = f.say + "\n\n（今日はちょっと頭が疲れちゃったから、ここからは覚えてることだけで答えるね）"; } else if (e && e.code === "abort" && am.say) { am.say += "…"; } else am.err = errText(e); } }
+  busy = false; ctrl = null; c.ts = Date.now();
+  paintAI(el, am, false); const th = el.querySelector(".think"); if (th && !am.err) th.open = false;
+  saveChats(); renderSend(); renderHist(); scrollDown();
+}
+function stop(){ if (ctrl) ctrl.abort(); }
+
+async function send(){
+  if (busy){ stop(); return; }
+  const text = $("input").value.trim();
+  if (!text && !attach) return;
+  let c = chat();
+  if (!c){ c = { id: "c" + Date.now().toString(36), title: (text || attach.t).replace(/\s+/g, " ").slice(0, 28), ts: Date.now(), msgs: [] }; chats.unshift(c); cur = c.id; }
+  else { chats = [c, ...chats.filter(x => x !== c)]; }
+  const um = { role:"user", text: text || "この事件を推理して", tool, attach };
+  c.msgs.push(um);
+  $("input").value = ""; autosize(); tool = null; attach = null; renderComposer();
+  if ($("main").classList.contains("empty")) renderThread(); else { const el = userEl(um); el.dataset.i = c.msgs.length - 1; $("log").appendChild(el); }
+  renderHist(); $("ttl").textContent = c.title;
+  await run(c, c.msgs.length);
+}
+
+/* ---------- composer ---------- */
+function autosize(){ const t = $("input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, innerHeight * .38) + "px"; renderSend(); }
+function renderSend(){
+  const b = $("send");
+  b.innerHTML = ic(busy ? "i-stop" : "i-up"); b.setAttribute("aria-label", busy ? "停止" : "送信");
+  b.disabled = !busy && !$("input").value.trim() && !attach;
+}
+function renderComposer(){
+  $("toolPill").innerHTML = tool ? `<button class="pill tool" id="untool" aria-label="${TOOLNAME[tool]}を解除">${ic(tool === "case" ? "i-case" : "i-grade","width:15px;height:15px")}<span class="tl">${TOOLNAME[tool]}</span>${ic("i-x","width:13px;height:13px")}</button>` : "";
+  $("atts").innerHTML = attach ? `<div class="att"><span class="fi">${ic("i-file","width:16px;height:16px")}</span><span><b>${esc(attach.t)}</b><small>事件ファイル</small></span><button class="x" id="unatt" aria-label="添付を外す">${ic("i-x","width:13px;height:13px")}</button></div>` : "";
+  $("input").placeholder = tool === "case" ? (attach ? "この事件について聞きたいことを入力" : "事件の状況を入力") : tool === "grade" ? "あなたの推理を入力（犯人は〇〇。なぜなら…）" : (attach ? "この事件について質問する" : "AIコナンくんにメッセージを送信");
+  document.querySelectorAll("#toolPop [data-tool]").forEach(o => o.classList.toggle("on", o.dataset.tool === tool));
+  renderSend();
+}
+function renderModelMenu(){
+  $("modelOpts").innerHTML = MODELS.map(m => `<button class="opt${m.id === model ? " on" : ""}" data-model="${m.id}"><span><b>${esc(m.name)}</b><small>${esc(m.desc)}</small></span>${ic("i-check").replace('class="i"','class="i ck"')}</button>`).join("");
+  $("voiceOpts").innerHTML = VOICES.map(v => `<button class="opt${v.id === voice ? " on" : ""}" data-voice="${v.id}"><span><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></span>${ic("i-check").replace('class="i"','class="i ck"')}</button>`).join("");
+  $("modelLbl").textContent = MODELS.find(m => m.id === model).name;
+}
+function setTool(t){ tool = tool === t ? null : t; renderComposer(); $("input").focus(); }
+function attachCase(cs){ attach = { id: cs.id, t: cs.t, body: cs.body }; renderComposer(); }
+function setInput(s){ $("input").value = s; autosize(); $("input").focus(); }
+function closePops(){ document.querySelectorAll(".pop").forEach(p => p.classList.remove("on")); }
+function toast(s){ const t = $("toast"); t.textContent = s; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); }
+function closeMob(){ $("app").classList.remove("mob-open"); }
+
+/* ---------- events ---------- */
+$("input").addEventListener("input", autosize);
+$("input").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); if (!busy) send(); } });
+$("send").addEventListener("click", send);
+$("plus").addEventListener("click", e => { e.stopPropagation(); const on = $("toolPop").classList.contains("on"); closePops(); if (!on) $("toolPop").classList.add("on"); });
+$("modelBtn").addEventListener("click", e => { e.stopPropagation(); const on = $("modelPop").classList.contains("on"); closePops(); if (!on){ renderModelMenu(); $("modelPop").classList.add("on"); } });
+document.addEventListener("click", e => { if (!e.target.closest(".pop")) closePops(); });
+$("toolPop").addEventListener("click", e => { const o = e.target.closest(".opt"); if (!o) return; closePops();
+  if (o.dataset.tool) setTool(o.dataset.tool); else openCases(); });
+$("modelPop").addEventListener("click", e => { const o = e.target.closest(".opt"); if (!o) return;
+  if (o.dataset.model){ model = o.dataset.model; LS.set("aic.model", model); }
+  if (o.dataset.voice){ voice = o.dataset.voice; LS.set("aic.voice", voice); }
+  if (o.dataset.act === "info"){ closePops(); openDlg("dlgInfo"); return; }
+  renderModelMenu(); });
+$("comp").addEventListener("click", e => { if (e.target.closest("#untool")){ tool = null; renderComposer(); } if (e.target.closest("#unatt")){ attach = null; renderComposer(); } });
+$("log").addEventListener("click", async e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const c = chat(), i = +b.closest(".m").dataset.i, m = c.msgs[i];
+  if (b.dataset.a === "copy"){ try { await navigator.clipboard.writeText((m.say || "") + (m.json ? "\n\n" + b.closest(".bd").querySelector(".card")?.innerText : "")); toast("コピーしました"); } catch(err){ toast("コピーできませんでした"); } }
+  if (b.dataset.a === "retry" && !busy){ c.msgs.length = i + 1; [...$("log").children].forEach(x => { if (+x.dataset.i > i) x.remove(); }); run(c, i); }
+  if (b.dataset.a === "good" || b.dataset.a === "bad"){ const v = b.dataset.a === "good" ? 1 : -1; m.fb = m.fb === v ? 0 : v; saveChats(); paintAI(b.closest(".m"), m, false); if (m.fb) toast(v > 0 ? "サンキュー！AIハヤトに伝えとくぜ" : "くっ…次はもっといい推理をするよ"); }
+});
+$("hist").addEventListener("click", e => {
+  const d = e.target.closest("[data-del]"); if (d){ chats = chats.filter(c => c.id !== d.dataset.del); if (cur === d.dataset.del) cur = null; saveChats(); renderThread(); renderHist(); return; }
+  const t = e.target.closest("[data-id]"); if (t) openChat(t.dataset.id);
+});
+$("q").addEventListener("input", renderHist);
+$("newChat").addEventListener("click", newChat); $("newChat2").addEventListener("click", newChat);
+$("closeSide").addEventListener("click", () => { if (innerWidth <= 860) closeMob(); else $("app").classList.add("collapsed"); });
+$("openSide").addEventListener("click", () => { if (innerWidth <= 860) $("app").classList.add("mob-open"); else $("app").classList.remove("collapsed"); });
+$("scrim").addEventListener("click", closeMob);
+function openDlg(id){ const d = $(id); d.showModal(); d.focus(); const b = d.querySelector(".db"); if (b) b.scrollTop = 0; }
+function openCases(){ openDlg("dlgCases"); closeMob(); }
+$("openCases").addEventListener("click", openCases);
+$("openInfo").addEventListener("click", () => { openDlg("dlgInfo"); closeMob(); });
+$("openSet").addEventListener("click", () => { $("showEx").checked = showEx; openDlg("dlgSet"); closeMob(); });
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest("dialog").close()));
+let hiddenCases = LS.get("aic.hiddenCases", []), myCases = LS.get("aic.myCases", []), showEx = LS.get("aic.showEx", false);
+const listCases = () => [...(showEx ? CASES.filter(c => !hiddenCases.includes(c.id)) : []), ...myCases];
+function renderCaseList(){
+  const L = listCases();
+  $("caseList").innerHTML = L.length ? L.map(c => `<div class="csw"><button class="act" data-del-case="${esc(c.id)}" tabindex="-1">削除</button><button class="cs" data-c="${esc(c.id)}"><b>${esc(c.t)}${c.own ? '<span class="tag">自作</span>' : ""}</b><small>${esc(c.s || (c.body || "").slice(0, 30) + "…")}</small></button></div>`).join("")
+    : `<div class="empty-h">保存した事件ファイルはありません</div>`;
+  $("swipeHint").hidden = !L.length;
+  $("restoreCases").hidden = !(showEx && hiddenCases.length);
+}
+function deleteCase(id, row){
+  const go = () => {
+    if (myCases.some(c => c.id === id)){ myCases = myCases.filter(c => c.id !== id); LS.set("aic.myCases", myCases); }
+    else { hiddenCases = [...hiddenCases, id]; LS.set("aic.hiddenCases", hiddenCases); }
+    renderCaseList(); toast("事件ファイルを削除しました"); };
+  if (!row) return go();
+  row.style.height = row.offsetHeight + "px"; row.offsetHeight;
+  row.querySelector(".cs").style.transform = "translateX(-100%)";
+  setTimeout(() => { row.style.height = "0px"; row.style.opacity = "0"; row.style.marginBottom = "-8px"; }, 160);
+  setTimeout(go, 400);
+}
+/* スワイプで削除：右から左へ。半分以上で削除、少しだけなら「削除」ボタンを出す */
+{
+  let sw = null, moved = false;
+  const OPEN = 88;
+  const closeOthers = keep => document.querySelectorAll("#caseList .csw").forEach(r => { if (r !== keep){ r._x = 0; r.querySelector(".cs").style.transform = ""; } });
+  $("caseList").addEventListener("pointerdown", e => {
+    const cs = e.target.closest(".cs"); if (!cs) return;
+    const row = cs.parentElement; closeOthers(row);
+    sw = { row, cs, x0: e.clientX, y0: e.clientY, base: row._x || 0, dx: 0, on: false, id: e.pointerId }; moved = false;
+  });
+  $("caseList").addEventListener("pointermove", e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x0, dy = e.clientY - sw.y0;
+    if (!sw.on){ if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; sw.on = true; moved = true; sw.row.classList.add("drag"); try { sw.cs.setPointerCapture(e.pointerId); } catch(_){} }
+    const w = sw.row.offsetWidth; sw.dx = Math.max(-w, Math.min(0, sw.base + dx));
+    sw.cs.style.transform = `translateX(${sw.dx}px)`;
+  });
+  const end = e => {
+    if (!sw || (e && e.pointerId !== sw.id)) return;
+    const { row, cs, on } = sw; row.classList.remove("drag");
+    if (on){
+      const w = row.offsetWidth;
+      if (sw.dx < -w * 0.5){ deleteCase(cs.dataset.c, row); }
+      else if (sw.dx < -40){ row._x = -OPEN; cs.style.transform = `translateX(${-OPEN}px)`; }
+      else { row._x = 0; cs.style.transform = ""; }
+    }
+    sw = null;
+  };
+  $("caseList").addEventListener("pointerup", end); $("caseList").addEventListener("pointercancel", end);
+  $("caseList").addEventListener("click", e => {
+    if (moved){ moved = false; e.preventDefault(); e.stopPropagation(); return; }
+    const d = e.target.closest("[data-del-case]"); if (d){ deleteCase(d.dataset.delCase, d.parentElement); return; }
+    const b = e.target.closest("[data-c]"); if (!b) return;
+    const row = b.parentElement; if (row._x){ row._x = 0; b.style.transform = ""; return; }
+    const cs = listCases().find(c => c.id === b.dataset.c); if (!cs) return;
+    attachCase(cs); if (!tool) tool = "case"; renderComposer(); $("dlgCases").close(); $("input").focus();
+  }, true);
+}
+$("restoreCases").addEventListener("click", () => { hiddenCases = []; LS.set("aic.hiddenCases", hiddenCases); renderCaseList(); });
+$("attachOwn").addEventListener("click", () => { const body = $("ownCase").value.trim(); if (!body){ $("ownCase").focus(); return; }
+  const cs = { id: "my-" + Date.now().toString(36), t: $("ownTitle").value.trim() || "自作の事件", body, own: true };
+  myCases = [...myCases, cs]; LS.set("aic.myCases", myCases); renderCaseList();
+  attachCase(cs); if (!tool) tool = "case"; renderComposer(); $("dlgCases").close(); $("ownCase").value = ""; $("ownTitle").value = ""; });
+$("saveSet").addEventListener("click", () => { showEx = $("showEx").checked; LS.set("aic.showEx", showEx); renderCaseList(); $("dlgSet").close(); renderStatus(); toast("保存しました"); });
+$("wipe").addEventListener("click", () => { chats = []; cur = null; saveChats(); renderThread(); renderHist(); $("dlgSet").close(); toast("全チャットを削除しました"); });
+
+function renderStatus(){
+  const nm = userName();
+  $("uname").textContent = nm || "あなた";
+  $("meAv").textContent = nm ? nm.slice(0, 1) : "You";
+}
+
+/* ---------- theme ---------- */
+const PALS = [["mono","モノクロ","#0d0d0d"],["blue","ブルー","#1d4ed8"],["wine","ワイン","#9b2335"]];
+let pal = LS.get("aic.pal", "mono");
+function applyPal(){ document.documentElement.dataset.pal = pal;
+  $("pals").innerHTML = PALS.map(([id, n, c]) => `<button data-pal="${id}" aria-pressed="${id === pal}"><i style="background:${c}"></i>${n}</button>`).join(""); }
+$("pals").addEventListener("click", e => { const b = e.target.closest("[data-pal]"); if (!b) return; pal = b.dataset.pal; LS.set("aic.pal", pal); applyPal(); });
+applyPal();
+
+/* ---------- init ---------- */
+$("kv").innerHTML = KV.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+renderCaseList();
+const hr = new Date().getHours();
+$("greet").textContent = hr < 5 ? "夜ふかしだね。どんな事件？" : hr < 11 ? "おはよう！今日はどんな事件？" : hr < 18 ? "こんにちは！今日はどんな事件？" : "こんばんは。どんな事件だい？";
+if (innerWidth <= 860) $("app").classList.remove("collapsed");
+renderModelMenu(); renderComposer(); renderHist(); renderThread(); renderStatus();
+fetch(PROXY_URL, { method:"GET" }).then(r => r.ok ? r.json() : null).then(j => { proxy = !!(j && j.ok); renderStatus(); }).catch(() => renderStatus());
+if (window.claude && typeof claude.use === "function") claude.use("sample").then(s => { sample = s; renderStatus(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
