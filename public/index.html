@@ -402,7 +402,7 @@ const PERSONA = `あなたは「Lens 4」、通称「AIコナンくん」。別�
 const FMT = {
  chat:`【出力形式】必ず次の形だけで答える。
 <inner>心の声：いま頭の中で考えていること・推理の途中経過（本音口調、1〜5文）</inner>
-<say>実際の返答（指定の話し方。Markdownの太字・箇条書き可。長くても10文程度）</say>`,
+<say>実際の返答（指定の話し方。ふつうの会話文で書く。太字の**や見出しなどの記号は使わない。日本語の単語の前後に半角スペースを入れない。手順や一覧を説明するときだけ「- 」の箇条書きを使ってよい。長くても10文程度）</say>`,
  case:`【任務：事件推理】添付された事件（なければ文中の事件）を推理する。情報が足りない部分は「仮説」と明記し、決めつけない。必ず次の形だけで答える。
 <inner>推理の思考過程（本音口調、違和感→検証→消去法の順に4〜8文）</inner>
 <say>推理を披露するセリフ（指定の話し方、4〜8文）</say>
@@ -589,6 +589,17 @@ function errText(e){
 }
 
 
+/* AIの返事の整形：太字の記号を外し、日本語の前後に入った余計な半角スペースを詰める */
+function tidyAI(s){
+  if (!s) return s;
+  const J = "[\\u3000-\\u30ff\\u3400-\\u9fff\\uff01-\\uff5e]";
+  const a = new RegExp(`(${J}) +`, "g"), b = new RegExp(` +(?=${J})`, "g");
+  return s.replace(/\*\*|__/g, "").split("\n").map(ln => {
+    const m = ln.match(/^(\s*(?:[-*・]|\d+[.)．])\s+)?(.*)$/);   // 行頭の箇条書きの記号はそのまま
+    return (m[1] || "") + m[2].replace(a, "$1").replace(b, "");
+  }).join("\n");
+}
+
 /* ---------- 推理エンジン（会話データから返事を作る） ---------- */
 const hira = s => s.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
 const norm = s => hira(String(s || "").normalize("NFKC").toLowerCase()).replace(/[\s、。，．,.!！?？…・「」『』（）()\[\]〜~ｰー\-]/g, "");
@@ -752,7 +763,7 @@ async function run(c, mi){
   /* AIが一定時間なにも返さないときは打ち切って、通常の返事に切り替える */
   let idle = null, timedOut = false;
   const kick = ms => { clearTimeout(idle); idle = setTimeout(() => { timedOut = true; if (ctrl) ctrl.abort(); }, ms); };
-  const apply = text => { kick(15000); const p = parse(text); am.inner = p.inner; am.say = p.say;
+  const apply = text => { kick(15000); const p = parse(text); am.inner = tidyAI(p.inner); am.say = tidyAI(p.say);
     if (p.say && !sayAt){ sayAt = performance.now(); am.secs = Math.max(1, Math.round((sayAt - t0) / 1000)); }
     paintAI(el, am, true); scrollDown(); };
   try {
@@ -760,7 +771,7 @@ async function run(c, mi){
     if (sc || !aiOK()){ await playScript(el, am, sc || noScript(um), ctrl.signal); throw { code:"done" }; }
     kick(25000);
     const text = await callLLM(system, histFor({ msgs: c.msgs.slice(0, mi) }), apply, ctrl.signal, { ...md, kind: am.kind });
-    const p = parse(text); am.inner = p.inner; am.say = p.say;
+    const p = parse(text); am.inner = tidyAI(p.inner); am.say = tidyAI(p.say);
     if (!p.say && !p.json) throw { code:"empty" };
     if (!am.secs) am.secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
     if (p.json){ try { am.json = JSON.parse(p.json.slice(p.json.indexOf("{"), p.json.lastIndexOf("}") + 1)); } catch(e){ am.json = null; } }
