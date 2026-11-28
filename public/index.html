@@ -145,6 +145,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .md strong{font-weight:700}
 .caret::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-left:4px;vertical-align:1px;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.25}}
+.stopped{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:13px;margin:10px 0 2px;user-select:none;-webkit-user-select:none}
+.stopped::before,.stopped::after{content:"";flex:1;height:1px;background:var(--line)}
 .err{color:light-dark(#c0362c,#ff8a80);font-size:14.5px}
 .acts{display:flex;gap:2px;margin-top:8px;margin-left:-8px}
 .acts .ib{width:32px;height:32px;position:relative}
@@ -269,7 +271,7 @@ dialog:focus{outline:none}
  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
- <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.6" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
@@ -487,13 +489,17 @@ function aiEl(m, live){
 function paintAI(d, m, live){
   const bd = d.querySelector(".bd");
   const thinking = live && !m.say;
-  const label = thinking ? `<span class="shimmer">推理中…</span>` : `心の声${m.secs ? ` ・ ${m.secs}秒` : ""}`;
+  const sec = s => ` ・ ${Math.max(0, s || 0)}秒`;
+  const label = m.stopped ? `推理停止${sec(m.secs)}`
+    : thinking ? `<span class="shimmer">推理中…</span><span class="tsec">${sec(m.t0 ? Math.floor((performance.now() - m.t0) / 1000) : 0)}</span>`
+    : `心の声${m.secs ? sec(m.secs) : ""}`;
   const wasOpen = bd.querySelector(".think")?.open;
   const open = wasOpen ?? (thinking);
   let h = "";
-  if (m.inner || thinking) h += `<details class="think"${open ? " open" : ""}><summary>${label}${ic("i-right","width:14px;height:14px").replace('class="i"','class="i chev"')}</summary><div class="tx">${esc(m.inner || "")}</div></details>`;
+  if (m.inner || thinking || m.stopped) h += `<details class="think"${open ? " open" : ""}><summary>${label}${ic("i-right","width:14px;height:14px").replace('class="i"','class="i chev"')}</summary>${m.inner ? `<div class="tx">${esc(m.inner)}</div>` : ""}</details>`;
   if (m.err) h += `<div class="err">${esc(m.err)}</div>`;
-  else h += `<div class="md${live && m.say ? " caret" : ""}">${md(m.say || "")}</div>` + cardHTML(m.kind, m.json);
+  else h += (m.say ? `<div class="md${live ? " caret" : ""}">${md(m.say)}</div>` : "") + cardHTML(m.kind, m.json);
+  if (m.stopped) h += `<div class="stopped"><span>この回答を停止しました</span></div>`;
   if (!live && !m.err || (!live && m.err)) h += `<div class="acts">
     <button class="ib" data-a="copy" data-tip="コピー" aria-label="コピー">${ic("i-copy")}</button>
     <button class="ib" data-a="retry" data-tip="再試行" aria-label="再試行">${ic("i-retry")}</button>
@@ -735,23 +741,42 @@ async function run(c, mi){
   const vline = voice === "kid" ? "今回の話し方：表の顔（小学生）。" : "今回の話し方：本音（高校生探偵）。";
   const system = PERSONA + "\n" + vline + "\n" + FMT[am.kind];
   const t0 = performance.now(); let sayAt = 0;
+  am.t0 = t0; userStop = false;
   busy = true; ctrl = new AbortController(); renderSend();
-  const apply = text => { const p = parse(text); am.inner = p.inner; am.say = p.say;
+  const tick = setInterval(() => { const s = el.querySelector(".tsec"); if (s) s.textContent = ` ・ ${Math.floor((performance.now() - t0) / 1000)}秒`; }, 250);
+  /* AIが一定時間なにも返さないときは打ち切って、通常の返事に切り替える */
+  let idle = null, timedOut = false;
+  const kick = ms => { clearTimeout(idle); idle = setTimeout(() => { timedOut = true; if (ctrl) ctrl.abort(); }, ms); };
+  const apply = text => { kick(15000); const p = parse(text); am.inner = p.inner; am.say = p.say;
     if (p.say && !sayAt){ sayAt = performance.now(); am.secs = Math.max(1, Math.round((sayAt - t0) / 1000)); }
     paintAI(el, am, true); scrollDown(); };
   try {
     const sc = scriptReply(c, um);
     if (sc || !aiOK()){ await playScript(el, am, sc || noScript(um), ctrl.signal); throw { code:"done" }; }
+    kick(25000);
     const text = await callLLM(system, histFor({ msgs: c.msgs.slice(0, mi) }), apply, ctrl.signal, { ...md, kind: am.kind });
-    const p = parse(text); am.inner = p.inner; am.say = p.say || (p.json ? "" : "…");
+    const p = parse(text); am.inner = p.inner; am.say = p.say;
+    if (!p.say && !p.json) throw { code:"empty" };
     if (!am.secs) am.secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
     if (p.json){ try { am.json = JSON.parse(p.json.slice(p.json.indexOf("{"), p.json.lastIndexOf("}") + 1)); } catch(e){ am.json = null; } }
-  } catch(e){ if (!e || e.code !== "done"){ if (e && e.code === "quota"){ useAIQuota = true; const f = noScript(um); am.inner = f.inner; am.say = f.say + "\n\n（今日はちょっと頭が疲れちゃったから、ここからは覚えてることだけで答えるね）"; } else if (e && e.code === "abort" && am.say) { am.say += "…"; } else am.err = errText(e); } }
+  } catch(e){
+    if (!e || e.code !== "done"){
+      if (userStop){ am.stopped = true; am.secs = Math.max(0, Math.round((performance.now() - t0) / 1000)); }
+      else {
+        /* AIが使えなかったとき（無料枠切れ・時間切れ・通信エラー）は、エラーではなく通常の返事にする */
+        if (e && e.code === "quota") useAIQuota = true;
+        const f = noScript(um); am.inner = f.inner; am.say = f.say; am.json = null;
+        if (!am.secs) am.secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+      }
+    }
+  }
+  clearInterval(tick); clearTimeout(idle);
   busy = false; ctrl = null; c.ts = Date.now();
-  paintAI(el, am, false); const th = el.querySelector(".think"); if (th && !am.err) th.open = false;
+  paintAI(el, am, false); const th = el.querySelector(".think"); if (th) th.open = false;
   saveChats(); renderSend(); renderHist(); scrollDown();
 }
-function stop(){ if (ctrl) ctrl.abort(); }
+let userStop = false;
+function stop(){ if (ctrl){ userStop = true; ctrl.abort(); } }
 
 async function send(){
   if (busy){ stop(); return; }
